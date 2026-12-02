@@ -102,8 +102,8 @@ FPGA Management
 .. toctree::
   :maxdepth: 1
 
-  sdk/userspace/fpga_mgmt_examples/README
-  sdk/userspace/fpga_mgmt_tools/README
+  sdk/userspace/fpga-mgmt-examples/README
+  sdk/userspace/fpga-mgmt-tools/README
 
 Virtual Ethernet
 ^^^^^^^^^^^^^^^^
@@ -130,6 +130,15 @@ Runtime AMI Builder
   :maxdepth: 1
 
   developer-resources/runtime-ami-builder/README
+
+Developer Resources
+-------------------
+
+.. toctree::
+  :maxdepth: 1
+
+  developer-resources/Amazon-DCV-Setup-Guide
+  developer-resources/OS-Support-Matrix
 
 Release Notes and Errata
 ------------------------

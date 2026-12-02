@@ -37,11 +37,6 @@ if ! source $script_dir/shared/bin/set_common_env_vars.sh; then
   return 1
 fi
 
-sudo rm -f /tmp/sdk_root_env.exp
-typeset -f allow_non_root > /tmp/sdk_root_env.exp
-sudo chown root:root /tmp/sdk_root_env.exp
-sudo chmod 700 /tmp/sdk_root_env.exp
-
 #
 # Execute sdk_install.sh inside a subshell so the user's current
 # shell does not exit on errors from the install.
@@ -53,6 +48,9 @@ if ! bash $SDK_DIR/sdk_install.sh; then
 fi
 
 cd sdk/userspace/cython_bindings
+if ! command -v python3 &>/dev/null && command -v apt-get &>/dev/null; then
+    sudo apt-get install -y python3 python3-venv
+fi
 if python3 -m venv venv && \
    source venv/bin/activate && \
    pip install setuptools Cython && \

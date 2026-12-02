@@ -1,6 +1,95 @@
 F2 Developer Kit Release Notes
 ==============================
 
+v2.4.0
+------
+
+- Released the `XDMA
+  Shell <./User-Guide-AWS-EC2-FPGA-Development-Kit.html#aws-shells>`__
+  (``0x10052623``), which adds a built-in DMA engine. Build a CL for it
+  with ``aws_build_dcp_from_cl.py --mode xdma_shell``; the `Small
+  Shell <./User-Guide-AWS-EC2-FPGA-Development-Kit.html#aws-shells>`__
+  (``0x10212415``) remains the default
+
+  - The ``cl_dram_hbm_dma``, ``cl_mem_perf``, ``cl_axil_reg_access``,
+    and ``CL_TEMPLATE`` examples can be built with either shell
+  - Install the `XDMA driver <./hdk/docs/XDMA-Install.html>`__ to use the
+    DMA engine from the host. The `Runtime AMI
+    Builder <./developer-resources/runtime-ami-builder/README.html#xdma-driver-installation>`__
+    can install it in custom AMIs
+  - The ``cl_dram_hbm_dma``, ``cl_mem_perf``, ``cl_axil_reg_access``,
+    and ``cl_sde`` example READMEs now list a pre-built public AFI
+
+- Removed the HW/SW co-simulation runtime example
+  (``test_dram_hbm_dma_hwsw_cosim``) from ``cl_dram_hbm_dma`` and
+  ``cl_mem_perf``
+- The CL build script now stops with an error when Vivado exits
+  unsuccessfully, rather than continuing to package a checkpoint.
+- Removed Vitis 2024.1 support; the Vivado 2024.1 HDK flow is unchanged.
+  See the `supported Vitis versions <https://github.com/aws/aws-fpga/tree/f2/vitis/supported_versions.txt>`__
+- Vitis AFI loading is now officially supported. See the Vitis README
+  for detailed `AFI build
+  instructions <./vitis/README.html#hardware-binary-build>`__ and `details
+  on running AFIs with their host
+  applications <./vitis/README.html#running-the-example-afis>`__.
+- Updated the `Vitis errata <./vitis/ERRATA.html>`__ with the examples
+  that do not support Hardware Emulation or Hardware builds
+- The `cl_sde <./hdk/cl/examples/cl-sde/README.html>`__ software library
+  now maps its write-back rings from 2 MiB hugepages, so each
+  initialized slot needs two free hugepages. See the `SDE software
+  README <./hdk/cl/examples/cl-sde/software/src/README.html>`__
+- Added Function Level Reset (FLR) to the `shell
+  errata <./hdk/docs/AWS-Shell-ERRATA.html>`__: FLR is currently
+  unavailable on F2 instances and a fix is in progress. See `aws-fpga
+  issue #811 <https://github.com/aws/aws-fpga/issues/811>`__
+- The Runtime AMI Builder now applies the AMI name, description, tags,
+  and launch permissions set in ``lib/cdk.jsonc``. Before deploying,
+  replace the placeholder ``ami-builder:sharing-accounts``, or set it to
+  ``[]``, so the AMI isn’t shared with the placeholder account
+
+v2.3.5
+------
+
+- Fixes for ``check_host_memory()`` in the `cl_dram_hbm_dma testbench utilities <https://github.com/aws/aws-fpga/tree/f2/hdk/cl/examples/cl_dram_hbm_dma/verif/tests/cl_dram_hbm_dma_utils.svh>`__
+  to compare all addresses of each host buffer in DDR and HBM DMA tests
+  for ``cl_dram_hbm_dma`` and ``cl_mem_perf``
+- HDK runtime software example fixes
+- Improved error logging for CL IP compilation
+- Runtime AMI Builder package version updates for security fixes
+- Added more Vitis examples not supported for Hardware Emulation to the
+  `Vitis errata <./vitis/ERRATA.html>`__
+- Added retry attempts to downloading the F2 shells in
+  `hdk_setup.sh <https://github.com/aws/aws-fpga/tree/f2/hdk_setup.sh#L203>`__
+- Security improvements for the AWS FPGA SDK
+
+v2.3.4
+------
+
+- Released the `AWS FPGA
+  Workshop <https://catalog.us-east-1.prod.workshops.aws/workshops/9391f9b2-8011-460c-ab4c-ac8ff1adcf03/en-US>`__
+  for getting started with FPGA development on AWS
+- Added an `Operating System Support
+  Matrix <./developer-resources/OS-Support-Matrix.html>`__ documenting AMD
+  Vivado/Vitis operating system support alongside the FPGA Developer AMI
+  combinations built and tested by AWS
+- Runtime AMI Builder (RAB) and Python dependency security updates
+- Removed the ``sdk_setup.sh`` step that wrote the ``allow_non_root``
+  function to ``/tmp/sdk_root_env.exp``; the SDK tools now source it
+  directly from ``shared/bin/set_common_functions.sh``
+- Updated the Vitis `ERRATA <./vitis/ERRATA.html>`__ to reflect examples
+  that do not currently support Hardware Emulation
+
+v2.3.3
+------
+
+- Migrated FPGA Developer AMI (Ubuntu) - 1.16.2 to Ubuntu 22.04 due to
+  20.04 EoL
+- Added AWS Clock Gen IP toggle/deassert reset SDK API entries, Cython
+  bindings, and updated documentation
+- Updated devkit to support Vivado/Vitis tool versions back to 2024.1
+- Updated AWS EC2 F2 RAB to use 32GiB of storage for the root volume to
+  simplify building experience
+
 v2.3.2
 ------
 
