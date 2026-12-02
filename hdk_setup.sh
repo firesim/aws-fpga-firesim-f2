@@ -74,11 +74,22 @@ function sha256_check {
 
 function check_git_lfs {
     if ! command -v git-lfs &> /dev/null; then
-        echo "ERROR: git-lfs is not installed" >&2
-        echo "Please install git-lfs:" >&2
-        echo "  For Ubuntu/Debian: sudo apt-get install git-lfs" >&2
-        echo "  For Rocky Linux/RHEL: sudo dnf install git-lfs" >&2
-        return 1
+        info_msg "git-lfs not found, attempting to install..."
+        if command -v apt-get &> /dev/null; then
+            sudo apt-get install -y git-lfs
+        elif command -v dnf &> /dev/null; then
+            sudo dnf install -y git-lfs
+        elif command -v yum &> /dev/null; then
+            sudo yum install -y git-lfs
+        else
+            echo "ERROR: Could not install git-lfs: no supported package manager found" >&2
+            return 1
+        fi
+        if ! command -v git-lfs &> /dev/null; then
+            echo "ERROR: git-lfs installation failed" >&2
+            return 1
+        fi
+        info_msg "git-lfs installed successfully"
     fi
 
     return 0
@@ -143,6 +154,11 @@ info_msg "VIVADO_TOOL_VERSION is $VIVADO_TOOL_VERSION"
 
 debug_msg "Vivado check succeeded"
 
+check_git_lfs
+if [ $? -ne 0 ]; then
+  return 1
+fi
+
 # The CL_DIR is where the actual Custom Logic design resides. The developer is expected to override this.
 # export CL_DIR=$HDK_DIR/cl/developer_designs
 
@@ -152,7 +168,7 @@ debug_msg "Done setting environment variables."
 shell_ver_file=$HDK_SHELL_DIR/shell_version.txt
 
 # Shell files to be downloaded
-declare -a s3_hdk_files=("cl_bb_routed.small_shell.dcp")
+declare -a s3_hdk_files=("cl_bb_routed.small_shell.dcp" "cl_bb_routed.xdma_shell.dcp")
 
 if [ $skip_downloads -eq 0 ]; then
     # Downloading the shell files
@@ -184,12 +200,12 @@ if [ $skip_downloads -eq 0 ]; then
       s3_hdk_dir_url=https://aws-fpga-hdk-resources.s3.amazonaws.com/hdk
       s3_shell_dir=${s3_hdk_dir_url}/shell_v${shell_ver:2}
 
-      if ! wget $s3_shell_dir/$shell_file -O $hdk_file -q; then
+      if ! retry_with_backoff 4 5 wget $s3_shell_dir/$shell_file -O $hdk_file -q; then
         err_msg "Failed to download HDK shell $shell_file version $shell_ver"
         return 2
       fi
 
-      if ! wget $s3_shell_dir/$shell_file_sha256 -O $hdk_file_sha256 -q; then
+      if ! retry_with_backoff 4 5 wget $s3_shell_dir/$shell_file_sha256 -O $hdk_file_sha256 -q; then
         err_msg "Failed to download HDK shell $shell_file_sha256 version $shell_ver"
         return 2
       fi
@@ -227,7 +243,7 @@ cl_ip_ver=$(cat $AWS_FPGA_REPO_DIR/$cl_ip_path/VIVADO_VERSION | xargs)
 if [ "$VIVADO_TOOL_VERSION" == "$cl_ip_ver" ]; then
   debug_msg "CL_IP was created using the expected Vivado version $VIVADO_TOOL_VERSION"
 else
-  err_msg "Detected CL_IP version mistch, expecting version $VIVADO_TOOL_VERSION "
+  err_msg "Detected CL_IP version mismatch, expecting version $VIVADO_TOOL_VERSION "
   err_msg "However, CL_IP was created in version $(cat $AWS_FPGA_REPO_DIR/$cl_ip_path/VIVADO_VERSION)"
   return 1
 fi
